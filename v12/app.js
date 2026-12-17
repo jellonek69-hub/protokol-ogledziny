@@ -3,7 +3,7 @@
    podpisy osób obecnych, GPS, opcjonalnie strefa korelacji i krok „Drogomierz”. */
 'use strict';
 (()=>{
-const APP_VER='1.2.0';
+const APP_VER='1.2.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -72,7 +72,7 @@ const isRek=()=>/rekonstrukcja/i.test(S.f.rodzaj||'');
 const STEPS=[
  {title:'Start',ie:'D – Dane dotyczące wyceny',tip:['Data uzupełnia się sama, a imię oglądającego zapamiętuje się na kolejne protokoły.','W protokole wpisujesz mało – najważniejsze są zdjęcia według podpowiedzi przy każdym polu.','Pola oznaczone <span class="req">*</span> są obowiązkowe.'],
   cards:[{h:'Zlecenie',items:[
-   {k:'sprawa',l:'Sygnatura akt / nr sprawy',t:'text',req:1,ph:'np. I C 1234/26'},
+   {k:'sprawa',l:'Sygnatura akt lub nr opinii',t:'text',req:1,ph:'np. I C 1234/26 albo nr opinii'},
    {k:'rodzaj',l:'Rodzaj oględzin',t:'select',req:1,o:RODZAJ},
    {k:'organ',l:'Organ zlecający',t:'text',ph:'opcjonalnie, np. Sąd Rejonowy dla Krakowa-Śródmieścia, I Wydział Cywilny'},
    {t:'row',items:[{k:'data',l:'Data oględzin',t:'date',req:1},{k:'godz',l:'Godzina',t:'time'}]},
@@ -85,7 +85,7 @@ const STEPS=[
    {k:'p_tabliczka',l:'Tabliczka znamionowa lub naklejka na słupku B',ic:'tabliczka',t:'photos',req:1,h:'Wszystkie napisy czytelne, bez odblasków'},
    {k:'p_vin',l:'Numer VIN – pole numerowe (nadwozie, podszybie lub komora silnika)',ic:'vin',t:'photos',req:1,h:'Stały element nadwozia; prostopadle, wszystkie 17 znaków w kadrze'},
    {k:'f_cep',l:'Raport z historiapojazdu.gov.pl (PDF lub zrzuty) – jeśli jest',ic:'dowod',t:'file'}]}]},
- {title:'Nadwozie',ie:'I / K – model, wersja, kolor, stan',tip:['Przekątne z 3–4 m, pod kątem ok. 45°, cały pojazd w kadrze – z nich biegły rozpozna model, wersję i kolor.','Aparat na wysokości ok. 1 m, bez obcinania zderzaków i kół.','Szary rysunek na kafelku pokazuje kadr. Dotknij kafelka (＋), aby zrobić zdjęcie; ▤ – wybór z galerii.'],
+ {title:'Nadwozie',ie:'I / K – model, wersja, kolor, stan',tip:['Przekątne z 3–4 m, pod kątem ok. 45°, cały pojazd w kadrze – na ich podstawie zostanie rozpoznany model, wersja i kolor.','Aparat na wysokości ok. 1 m, bez obcinania zderzaków i kół.','Szary rysunek na kafelku pokazuje kadr. Dotknij kafelka (＋), aby zrobić zdjęcie; ▤ – wybór z galerii.'],
   cards:[{h:'Obchód (od narożnika LP, przeciwnie do ruchu wskazówek zegara)',items:[
    {k:'p_pl',l:'1. Narożnik przedni lewy (LP)',ic:'c_pl',t:'photos',req:1},
    {k:'p_bok_l',l:'2. Bok lewy',ic:'bok_l',t:'photos'},
@@ -95,7 +95,7 @@ const STEPS=[
    {k:'p_bok_p',l:'6. Bok prawy',ic:'bok_p',t:'photos'},
    {k:'p_pp',l:'7. Narożnik przedni prawy (PP)',ic:'c_pp',t:'photos',req:1},
    {k:'p_przod',l:'8. Przód na wprost',ic:'c_p',t:'photos'}]}]},
- {title:'Wnętrze',ie:'W – Wyposażenie, I – przebieg',tip:['Rób zdjęcia tak, by czytelne były przyciski i napisy – z nich biegły rozpozna wyposażenie.','Licznik fotografuj przy pracującym silniku: widać wtedy przebieg i kontrolki.','Nietypowe wyposażenie (hak, dach szklany, TV, kamera) dodaj w polu „Inne wyposażenie”.'],
+ {title:'Wnętrze',ie:'W – Wyposażenie, I – przebieg',tip:['Rób zdjęcia tak, by czytelne były przyciski i napisy – na ich podstawie zostanie rozpoznane wyposażenie.','Licznik fotografuj przy pracującym silniku: widać wtedy przebieg i kontrolki.','Nietypowe wyposażenie (hak, dach szklany, TV, kamera) dodaj w polu „Inne wyposażenie”.'],
   cards:[{h:'Wnętrze (kolejno: strona kierowcy, tył lewy, tył prawy, strona pasażera)',items:[
    {k:'p_dl_skos',l:'1. Drzwi kierowcy otwarte – skos 45°',ic:'dl_skos',t:'photos'},
    {k:'p_kierowca',l:'2. Miejsce kierowcy przez otwarte drzwi',ic:'fotel',t:'photos',req:1,h:'Fotel, boczek drzwi, przyciski regulacji'},
@@ -140,7 +140,7 @@ const STEPS=[
    {k:'tester',l:'Tester diagnostyczny (model, wersja)',t:'text',ph:'np. AUTEL MaxiSys …'},
    {k:'p_odo_tester',l:'Ekrany testera z odczytami',ic:'tester',t:'photos',req:1},
    {k:'uwagi_odo',l:'Uwagi',t:'textarea'}]}]},
- {title:'Korekty',custom:'kor',ie:'K – Korekty',tip:['Przy każdej korekcie wybierz, co stwierdzono – aplikacja podpowie wartość % w zakresie dopuszczalnym w Info-Ekspert.','Propozycję % możesz zmienić; pole puste = przyjęta podpowiedź. Ostateczną wartość ustala biegły.','Korekty, których nie da się ocenić na miejscu, zostaw puste – biegły uzupełni je w biurze (np. z CEP).'],cards:[]},
+ {title:'Korekty',custom:'kor',ie:'K – Korekty',tip:['Przy każdej korekcie wybierz, co stwierdzono – aplikacja podpowie wartość % w zakresie dopuszczalnym w Info-Ekspert.','Propozycję % możesz zmienić; pole puste = przyjęta podpowiedź. Ostateczna wartość zostanie ustalona przy opracowaniu opinii.','Korekty, których nie da się ocenić na miejscu, zostaw puste – zostaną uzupełnione w biurze (np. z CEP).'],cards:[]},
  {title:'Zakończenie',custom:'sig',ie:'—',tip:['Pytania są opcjonalne – odpowiedz, jeśli wiesz.','Osoby obecne mogą podpisać protokół palcem; odmowę podpisu zaznacz.','Po podpisie „Zatwierdź i wyślij” – pliki trafią do kolejki i wyślą się, gdy będzie internet.'],
   cards:[{h:'Krótkie pytania',items:[
    {k:'silnik',l:'Praca silnika',t:'select',o:['Pracuje równo','Pracuje nierówno','Nie uruchamia się','Nie sprawdzano']},
@@ -166,7 +166,7 @@ const rng=r=>r[0]===-r[1]?'±'+r[1]+'%':r.map(x=>(x>0?'+':'')+x+'%').join(' … 
 function korHTML(){return KOR.map(k=>{const obs=korObs(k),h=korHint(k),c=(S.kor||{})[k.id]||{};
  return `<div class="card"><h3>${esc(k.n)}</h3><div class="hint" style="margin:-6px 0 10px">Zakres w Info-Ekspert: ${rng(k.r)}</div>
  <div class="f"><label class="l">Co stwierdzono</label><select data-kor="${k.id}.obs"><option value="">— nie oceniono —</option>${k.o.map(x=>`<option ${x[0]===obs?'selected':''}>${esc(x[0])}</option>`).join('')}</select></div>
- <div class="row2"><div class="f"><label class="l">Propozycja [%]</label><input type="number" step="1" inputmode="numeric" data-kor="${k.id}.pct" min="${k.r[0]}" max="${k.r[1]}" value="${esc(c.pct??'')}" placeholder="${h==null?'—':h}"><div class="hint" data-korh="${k.id}">${h==null?(obs?'wartość ustala biegły':'podpowiedź po wyborze'):'podpowiedź: '+(h>0?'+':'')+h+'%'}</div></div>
+ <div class="row2"><div class="f"><label class="l">Propozycja [%]</label><input type="number" step="1" inputmode="numeric" data-kor="${k.id}.pct" min="${k.r[0]}" max="${k.r[1]}" value="${esc(c.pct??'')}" placeholder="${h==null?'—':h}"><div class="hint" data-korh="${k.id}">${h==null?(obs?'wartość do ustalenia w biurze':'podpowiedź po wyborze'):'podpowiedź: '+(h>0?'+':'')+h+'%'}</div></div>
  <div class="f"><label class="l">Komentarz</label><input type="text" data-kor="${k.id}.kom" value="${esc(c.kom||'')}" placeholder="opcjonalnie"></div></div></div>`}).join('')}
 const CEPITEMS=[{k:'rej',l:'Numer rejestracyjny',t:'text'},{k:'vin',l:'Numer VIN',t:'vin'},{k:'data_1rej',l:'Data pierwszej rejestracji',t:'date'}];
 const itemsOf=st=>(st.cards||[]).flatMap(c=>c.items).flatMap(i=>i.t==='row'?i.items:[i]);
@@ -215,6 +215,7 @@ function blank(){return{id:uid(),f:{data:today(),wykonal:CFG.expert||'',odo_jedn
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));const d=new Date();$('#saved').textContent='Zapisano '+pad(d.getHours())+':'+pad(d.getMinutes())}catch(e){$('#saved').textContent='Brak zapisu lokalnego'}}
 let tt;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms)}
 const busy=(on,txt)=>{$('#busy').classList.toggle('show',on);if(txt)$('#busyTxt').textContent=txt};
+const isSyg=x=>/s[aą]d|prokurat|policj/i.test(S.f.organ||'')||/^\s*[IVXL]+\s+[A-ZĄĆĘŁŃÓŚŹŻ]{1,4}\b/i.test(x||'');const sygP=()=>isSyg(S.f.sprawa)?'sygn. ':'nr opinii ';
 const hasDowod=()=>(S.ph.p_dowod||[]).length>0;
 const DRPF=[['seria','Seria dowodu'],['data_dr','Data wydania dowodu'],['rodzaj','Rodzaj pojazdu'],['kat','Kategoria'],['typ','Typ / wariant / wersja'],['rok_prod','Rok produkcji'],['poj','Pojemność silnika [cm³]'],['moc','Moc silnika [kW]'],['paliwo_txt','Rodzaj paliwa'],['masa','Masa własna [kg]'],['dmc','Dopuszczalna masa całkowita [kg]'],['miejsca','Liczba miejsc siedzących'],['karta','Nr karty pojazdu']];
 const drpISO=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';
@@ -360,7 +361,7 @@ function carPNG(){return new Promise(res=>{const svg=carSVG(400);const img=new I
 /* ---------- kroki niestandardowe ---------- */
 const CEPSRC=['Badanie techniczne','Rejestracja','Kontrola drogowa','Inne'];
 function cepTabHTML(){S.cep=S.cep||[];const F=(k,l,t,o)=>fieldHTML({k,l,t,o});
- return `<div class="card"><h3>Historia pojazdu z CEP – opcjonalnie</h3><div class="hint" style="margin:-6px 0 10px">Wypełnij, jeśli masz raport z historiapojazdu.gov.pl. W przeciwnym razie zostaw – biegły uzupełni w biurze.</div>
+ return `<div class="card"><h3>Historia pojazdu z CEP – opcjonalnie</h3><div class="hint" style="margin:-6px 0 10px">Wypełnij, jeśli masz raport z historiapojazdu.gov.pl. W przeciwnym razie zostaw – dane zostaną uzupełnione w biurze.</div>
  ${fieldHTML({t:'row',items:[{k:'cep_wlasc',l:'Liczba właścicieli',t:'select',o:['1','2','3','4 i więcej']},{k:'cep_rej_pl',l:'Pierwsza rejestracja w Polsce',t:'date'}]})}
  ${F('cep_import','Pochodzenie','select',['Pojazd krajowy','Import z UE','Import spoza UE'])}
  <div class="l" style="margin:4px 0 6px;font-weight:600">Odczyty drogomierza z CEP</div>
@@ -476,7 +477,7 @@ function buildModel(){
  const godz=[S.f.godz,S.f.godz_konca].filter(Boolean).join('–');const R0=(c,x)=>c?x:'';
  const nx=hasNex(),nexNames=(S.ph.f_nexptg||[]).map(id=>S.fn[id]||'plik');
  const secs=[];const PS=photoSpan(),MAP=S.f._map?phData(S.f._map):null;
- secs.push({h:'Dane oględzin',b:[{kv:[['Sygnatura akt / nr sprawy',v('sprawa')],['Organ zlecający',v('organ')],['Rodzaj oględzin',v('rodzaj')],['Data i godzina',(plDate(S.f.data)||'—')+(godz?', godz. '+godz:'')],...(PS?[['Czas wykonania zdjęć',`${PS.od}–${PS.do} (${PS.n} zdj., wg zegara telefonu)`]]:[]),['Miejsce',v('miejsce')+(S.f.gps?'\nGPS: '+S.f.gps+(!(MAP&&MAP.img)&&gpsLL()?'\nhttps://www.openstreetmap.org/?mlat='+gpsLL()[0]+'&mlon='+gpsLL()[1]:''):'')],['Oględziny wykonał',v('wykonal')],['Osoby obecne',v('obecni')]]}].concat(MAP&&MAP.img?[{img:MAP,cap:'Miejsce oględzin wg GPS (mapa © OpenStreetMap contributors)'}]:[])});
+ secs.push({h:'Dane oględzin',b:[{kv:[[isSyg(S.f.sprawa)?'Sygnatura akt':'Nr opinii',v('sprawa')],['Organ zlecający',v('organ')],['Rodzaj oględzin',v('rodzaj')],['Data i godzina',(plDate(S.f.data)||'—')+(godz?', godz. '+godz:'')],...(PS?[['Czas wykonania zdjęć',`${PS.od}–${PS.do} (${PS.n} zdj., wg zegara telefonu)`]]:[]),['Miejsce',v('miejsce')+(S.f.gps?'\nGPS: '+S.f.gps+(!(MAP&&MAP.img)&&gpsLL()?'\nhttps://www.openstreetmap.org/?mlat='+gpsLL()[0]+'&mlon='+gpsLL()[1]:''):'')],['Oględziny wykonał',v('wykonal')],['Osoby obecne',v('obecni')]]}].concat(MAP&&MAP.img?[{img:MAP,cap:'Miejsce oględzin wg GPS (mapa © OpenStreetMap contributors)'}]:[])});
  secs.push({h:'Dokumenty i numery',b:[{kv:[['Numer rejestracyjny',v('rej')],['Numer VIN',v('vin')],['Marka / producent',v('marka')+(S.f.marka&&S.f.marka===S.f._auto_marka?' (z VIN)':'')],['Kraj producenta (wg VIN)',v('vin_kraj')],['Rok modelowy',v('rok_mod')+(S.f.rok_mod&&S.f.rok_mod===S.f._auto_rok_mod?' (z VIN)':'')],['Model, wersja',v('model')],['Data pierwszej rejestracji',v('data_1rej')],['Zdjęcie dowodu rejestracyjnego',hasDowod()?'tak':'nie']].concat(S.drp?DRPF.filter(([k])=>S.drp[k]).map(([k,l])=>[l+' (kod z dowodu)',S.drp[k]]):[])}]});
  {const cr=cepRows(),cf=(S.ph.f_cep||[]).length,odo=num(S.f.odo_zegar);if(cr.length||S.f.cep_wlasc||S.f.cep_rej_pl||S.f.cep_import||cf){
   const mx=cr.reduce((m,r)=>Math.max(m,num(String(r.km).replace(/\s/g,''))||0),0);const b=[{kv:[['Liczba właścicieli',v('cep_wlasc')],['Pierwsza rejestracja w Polsce',S.f.cep_rej_pl?plDate(S.f.cep_rej_pl):'—'],['Pochodzenie',v('cep_import')],['Raport z historiapojazdu.gov.pl',cf?cf+' plik(i) w załączeniu':'—']]}];
@@ -540,16 +541,16 @@ function buildModel(){
   korRow('kier','ze zdjęć wnętrza'),korRow('cechy','ze zdjęć VIN / tabliczki'),
   ['K / N','Konieczne naprawy',cur.length?cur.map(d=>`${S.dmg.indexOf(d)+1}. ${elName(d.el)} – ${d.type}${d.deg?' ('+d.deg+')':''}`).join('\n'):'brak'],
   ['O','Ogumienie – bieżnik',tires],['O','Ogumienie – marka, rozmiar, DOT, felgi',TIRES.some(([p])=>TCOPY.some(k=>(S.tires[p]||{})[k]))?TIRES.map(([p,n])=>{const t=S.tires[p]||{};const x=[t.rozmiar,t.rodzaj,t.producent,t.dot?'DOT '+t.dot:'',t.felga].filter(Boolean).join(', ');return x?n+': '+x:''}).filter(Boolean).join('\n'):(S.f.opony_rozmiar||S.f.opony_uwagi)?[S.f.opony_rozmiar,S.f.opony_uwagi].filter(Boolean).join('\n'):src([nx?'z raportu NexPTG':'',ph('p_kola')?'ze zdjęć kół':''].filter(Boolean).join(' / ')||'BRAK')]];
- secs.push({h:'Dane do wyceny w Info-Ekspert',b:[{p:'Kursywą – skąd biegły pobierze daną (zdjęcia, dowód, CEP).',small:1},{tab:{head:['Okno','Pole','Wartość / źródło'],w:[.6,2.2,3],rows:ie}}]});
+ secs.push({h:'Dane do wyceny w Info-Ekspert',b:[{p:'Kursywą – źródło, z którego dana zostanie pobrana (zdjęcia, dowód, CEP).',small:1},{tab:{head:['Okno','Pole','Wartość / źródło'],w:[.6,2.2,3],rows:ie}}]});
  let n=0;const photos=[];const add=(key,cap)=>(S.ph[key]||[]).forEach(id=>{const p=phData(id);if(p&&p.img)photos.push({...p,id,cap:`Fot. ${++n}. ${cap}`})});
  visSteps().forEach(i=>{itemsOf(STEPS[i]).filter(x=>x.t==='photos'||x.t==='file').forEach(x=>add(x.k,x.l))});
  S.dmg.forEach((d,i)=>add('dmg_'+d.id,`Poz. ${i+1} – ${elName(d.el)}`));
  const skipped=ALLITEMS.filter(x=>(S.skip||{})[x.k]!=null&&!ph(x.k)).map(x=>x.l.replace(/^\d+\.\s*/,'')+(S.skip[x.k]?' ('+S.skip[x.k]+')':''));
  secs.push({h:'Dokumentacja fotograficzna',b:[photos.length?{photos}:{p:'Brak zdjęć.'}].concat(skipped.length?[{p:'Kadry, których nie dało się wykonać: '+skipped.join('; ')+'.',small:1}]:[])});
  const shaRows=photos.filter(x=>(S.sha||{})[x.id]).map(x=>[x.cap.match(/^Fot\. \d+/)[0],S.sha[x.id]]);
- if(shaRows.length)secs.push({h:'Sumy kontrolne zdjęć (SHA-256)',b:[{p:'Suma SHA-256 każdego zdjęcia w postaci zapisanej w protokole. Oryginalny plik danych protokołu z tymi zdjęciami przechowuje biegły; zgodność sum potwierdza, że zdjęcia nie zostały zmienione.',small:1},{tab:{head:['Zdjęcie','SHA-256'],w:[.7,5],rows:shaRows,fs:7}}]});
+ if(shaRows.length)secs.push({h:'Sumy kontrolne zdjęć (SHA-256)',b:[{p:'Suma SHA-256 każdego zdjęcia w postaci zapisanej w protokole. Oryginalny plik danych protokołu z tymi zdjęciami jest przechowywany w biurze; zgodność sum potwierdza, że zdjęcia nie zostały zmienione.',small:1},{tab:{head:['Zdjęcie','SHA-256'],w:[.7,5],rows:shaRows,fs:7}}]});
  const sigs=[{img:S.sig,label:(S.f.wykonal||'')+' – oglądający'}].concat(S.sigs.map(g=>({img:g.refused?'':g.img,refused:g.refused,label:[g.name,g.role].filter(Boolean).join(', ')||'osoba obecna'})));
- return{title:'PROTOKÓŁ OGLĘDZIN POJAZDU',sub:[S.f.rej,S.f.sprawa?'sygn. '+S.f.sprawa:'',plDate(S.f.data)].filter(Boolean).join(' · '),secs,sigs,gen:nowStr()}}
+ return{title:'PROTOKÓŁ OGLĘDZIN POJAZDU',sub:[S.f.rej,S.f.sprawa?sygP()+S.f.sprawa:'',plDate(S.f.data)].filter(Boolean).join(' · '),secs,sigs,gen:nowStr()}}
 
 /* ---------- podgląd HTML ---------- */
 function modelHTML(M){const cell=c=>c&&typeof c==='object'?(c.it?`<i style="color:var(--mut)">${esc(c.t).replace(/\n/g,'<br>')}</i>`:badgeHTML(c)):esc(c).replace(/\n/g,'<br>');
@@ -565,8 +566,8 @@ function warnings(){const w=[];const vs=visSteps();
  const skip=S.skip||{};const notTaken=vs.flatMap(i=>itemsOf(STEPS[i])).filter(x=>x.t==='photos'&&!x.req&&!x.when&&!ph(x.k)&&skip[x.k]==null&&!['p_silnik','p_wyp','p_serwis','p_dowod'].includes(x.k));
  if(notTaken.length)w.push('Brak zdjęć (nie oznaczono „Nie da się wykonać”): '+notTaken.map(x=>x.l.replace(/^\d+\.\s*/,'')).join(', '));
  if(!S.f.gps)w.push('Brak współrzędnych GPS miejsca oględzin.');
- if(!cepRows().length&&!S.f.cep_wlasc&&!(S.ph.f_cep||[]).length)w.push('Nie wpisano danych z CEP (historia pojazdu) – biegły uzupełni w biurze.');
- if(!hasDowod()&&!(S.f.rej&&S.f.vin&&S.f.data_1rej))w.push('Brak danych do CEP (nr rejestracyjny, VIN, data 1. rejestracji) – biegły uzupełni w biurze.');
+ if(!cepRows().length&&!S.f.cep_wlasc&&!(S.ph.f_cep||[]).length)w.push('Nie wpisano danych z CEP (historia pojazdu) – zostaną uzupełnione w biurze.');
+ if(!hasDowod()&&!(S.f.rej&&S.f.vin&&S.f.data_1rej))w.push('Brak danych do CEP (nr rejestracyjny, VIN, data 1. rejestracji) – zostaną uzupełnione w biurze.');
  const kol=['p_kolo_pl','p_kolo_pp','p_kolo_tl','p_kolo_tp','p_kola'];if(!kol.some(ph)&&!kol.some(k=>skip[k]!=null))w.push('Brak zdjęć kół.');
  const kn=KOR.filter(k=>!korObs(k)).map(k=>k.n);if(kn.length)w.push('Korekty nieocenione na miejscu: '+kn.join(', ')+'.');
  return w}
@@ -608,7 +609,7 @@ async function buildPDF(M){if(!window.pdfMake)throw new Error('Brak biblioteki P
   permissions:{printing:'highResolution',modifying:false,copying:true,annotating:false,fillingForms:false,contentAccessibility:true,documentAssembly:false},
   pageBreakBefore:(node,next)=>node.headlineLevel===1&&next.length===0,
   header:(cp)=>BANNER?({margin:[40,18,40,0],stack:[{image:BANNER.d,width:515}].concat(cp===1?[{stack:[CFG.line1,[CFG.addr,CFG.contact].join(' · ')].map(t=>({text:t,fontSize:7.5,color:'#3c4450',alignment:'right',lineHeight:1.05})),margin:[0,-19.5,6,0]}]:[])}):({margin:[40,22,40,0],stack:[{columns:[{width:'*',stack:[{text:CFG.firm,bold:true,color:NAVY,fontSize:12},{text:CFG.firm2,fontSize:8,color:'#647181'}]},{width:'auto',stack:[CFG.line1,CFG.addr,CFG.contact].map(t=>({text:t,fontSize:7.5,color:'#647181',alignment:'right'}))}]},{canvas:[{type:'line',x1:0,y1:5,x2:515,y2:5,lineWidth:1.5,lineColor:NAVY}]}]}),
-  footer:(cp,pc)=>({margin:[40,12,40,0],columns:[{text:'Protokół oględzin'+(S.f.sprawa?' · sygn. '+S.f.sprawa:'')+(S.f.rej?' · '+S.f.rej:''),fontSize:7.5,color:'#647181'},{text:`Strona ${cp} z ${pc}`,fontSize:7.5,color:'#647181',alignment:'right'}]}),
+  footer:(cp,pc)=>({margin:[40,12,40,0],columns:[{text:'Protokół oględzin'+(S.f.sprawa?' · '+sygP()+S.f.sprawa:'')+(S.f.rej?' · '+S.f.rej:''),fontSize:7.5,color:'#647181'},{text:`Strona ${cp} z ${pc}`,fontSize:7.5,color:'#647181',alignment:'right'}]}),
   content};
  return new Promise((res,rej)=>{try{pdfMake.createPdf(dd).getBlob(b=>res(b))}catch(e){rej(e)}})}
 
@@ -641,7 +642,7 @@ async function buildDOCX(M){if(!window.docx)throw new Error('Brak biblioteki Wor
  children.push(para('',{after:300}),new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:noBorders,rows:[sigRow]}));
  const header=new Header({children:[BANNER?new Paragraph({children:[new ImageRun({type:'jpg',data:b64(BANNER.d),transformation:{width:660,height:Math.round(660*BANNER.h/BANNER.w)}})]}):new Paragraph({children:[...run(CFG.firm,{bold:true,color:'111111',size:24}),...run('  '+CFG.firm2,{size:16,color:'647181'})]}),
   new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:120},children:run([CFG.line1,CFG.addr,CFG.contact].join(' · '),{size:14,color:'647181'})})]});
- const footer=new Footer({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun({font:FONT,size:14,color:'647181',children:['Protokół oględzin'+(S.f.sprawa?' · sygn. '+S.f.sprawa:'')+' · strona ',PageNumber.CURRENT,' z ',PageNumber.TOTAL_PAGES]})]})]});
+ const footer=new Footer({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun({font:FONT,size:14,color:'647181',children:['Protokół oględzin'+(S.f.sprawa?' · '+sygP()+S.f.sprawa:'')+' · strona ',PageNumber.CURRENT,' z ',PageNumber.TOTAL_PAGES]})]})]});
  const doc=new Document({creator:CFG.firm,title:'Protokół oględzin '+(S.f.rej||''),styles:{default:{document:{run:{font:FONT,size:SZ}}}},
   sections:[{properties:{page:{margin:{top:1300,bottom:1000,left:1000,right:1000,header:500,footer:400}}},headers:{default:header},footers:{default:footer},children}]});
  return Packer.toBlob(doc)}
@@ -764,7 +765,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.closest('#sheet')&&s
  else if(t.dataset.cep){const[id,fl]=t.dataset.cep.split('.');const r=(S.cep||[]).find(x=>x.id===id);if(r){r[fl]=t.value;save()}}
  else if(t.dataset.odo){const[id,fl]=t.dataset.odo.split('.');const r=S.odo.find(x=>x.id===id);if(r){r[fl]=t.value;if(fl==='km'){const c=document.querySelector(`[data-ob="${id}"]`);if(c)c.innerHTML=badgeHTML(odoB(t.value,S.f.odo_zegar))}}save()}
  else if(t.dataset.kor){const[id,fl]=t.dataset.kor.split('.');const k=KOR.find(x=>x.id===id);S.kor=S.kor||{};const c=S.kor[id]=S.kor[id]||{};if(fl==='obs'&&k.f)S.f[k.f]=t.value;else c[fl]=t.value;
-  if(fl==='obs'){const h=korHint(k),hi=document.querySelector(`[data-korh="${id}"]`),pi=document.querySelector(`[data-kor="${id}.pct"]`);if(hi)hi.textContent=h==null?(t.value?'wartość ustala biegły':'podpowiedź po wyborze'):'podpowiedź: '+(h>0?'+':'')+h+'%';if(pi)pi.placeholder=h==null?'—':h}save()}
+  if(fl==='obs'){const h=korHint(k),hi=document.querySelector(`[data-korh="${id}"]`),pi=document.querySelector(`[data-kor="${id}.pct"]`);if(hi)hi.textContent=h==null?(t.value?'wartość do ustalenia w biurze':'podpowiedź po wyborze'):'podpowiedź: '+(h>0?'+':'')+h+'%';if(pi)pi.placeholder=h==null?'—':h}save()}
  else if(t.dataset.sg){const[id,fl]=t.dataset.sg.split('.');const g=S.sigs.find(x=>x.id===id);if(g){g[fl]=t.value;save()}}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.closest('#sheet')&&sheetMode==='settings')return;
  if(t.type==='checkbox'||t.type==='radio'){const g=t.closest('.checks');if(g)g.querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
@@ -815,7 +816,7 @@ document.addEventListener('click',async e=>{const menu=$('#menu');
  if(t.dataset.a){menu.classList.remove('show');const a=t.dataset.a;
   if(a==='demo')confirmSheet('Dane przykładowe','Obecne dane protokołu zostaną zastąpione przykładowymi.','Wczytaj',demo);
   if(a==='report')showReport();if(a==='outbox')openOutbox();if(a==='settings')openSettings();
-  if(a==='export'){if(!isExpert()){toast('Plik danych zapisuje się tylko na serwerze biegłego.',3600);return}dl(exportBlob(),baseName()+'.json')}if(a==='import')$('#importFile').click();
+  if(a==='export'){if(!isExpert()){toast('Plik danych zapisuje się tylko na serwerze biura.',3600);return}dl(exportBlob(),baseName()+'.json')}if(a==='import')$('#importFile').click();
   if(a==='new')confirmSheet('Nowy protokół','Dane i zdjęcia bieżącego protokołu zostaną usunięte z tego urządzenia. Pliki w kolejce wysyłki pozostaną.','Wyczyść',()=>{DB.clear();S=blank();hideReport();toast('Rozpoczęto nowy protokół')});return}
  switch(t.id){
   case 'menuBtn':{const ex=menu.querySelector('[data-a="export"]');if(ex)ex.style.display=isExpert()?'':'none';menu.classList.toggle('show');break}
