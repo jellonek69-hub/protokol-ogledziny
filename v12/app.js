@@ -3,7 +3,7 @@
    podpisy osób obecnych, GPS, opcjonalnie strefa korelacji i krok „Drogomierz”. */
 'use strict';
 (()=>{
-const APP_VER='1.2.1';
+const APP_VER='1.2.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -34,7 +34,7 @@ const DTYPES=['Zarysowanie','Wgniecenie','Pęknięcie / rozdarcie','Deformacja',
 const DDEG=['Lekkie (naprawa)','Średnie (naprawa + lakier)','Poważne (wymiana)'];
 const DCHAR=['Aktualne uszkodzenie (do naprawy)','Ślad wcześniejszej naprawy'];
 const DDIR=['Nie określono','Z przodu','Z tyłu','Z lewej','Z prawej','Z przodu, skośnie z lewej','Z przodu, skośnie z prawej','Z tyłu, skośnie z lewej','Z tyłu, skośnie z prawej','Z góry','Od dołu'];
-const RODZAJ=['Wycena wartości pojazdu','Rekonstrukcja zdarzenia / szkoda komunikacyjna','Drogomierz (stan licznika)','Inne'];
+const RODZAJ=['Wycena wartości pojazdu','Rekonstrukcja zdarzenia / szkoda komunikacyjna','Drogomierz (stan licznika)','Opinia techniczna','Inne'];
 const CAR=[
  {k:'zp',n:'Zderzak przedni',r:[40,0,120,22,10],t:'zderzak'},
  {k:'rpl',n:'Reflektor przedni lewy',r:[22,4,16,16,4],t:''},
@@ -701,6 +701,22 @@ async function processOutbox(manual){if(sending||!CFG.url)return;if(!navigator.o
    catch(e){it.status='error';it.err=e.message||String(e);it.tries=(it.tries||0)+1;await OB.put(it);errN++}}}
  finally{sending=false;updateObBadge();if(sheetMode==='outbox')openOutbox()}
  if(okN)toast(`Wysłano ${okN} protokół(y) na serwer`);else if(phN&&manual)toast(`Wysłano zdjęcia na serwer (${phN})`);else if(errN&&manual)toast('Nie udało się wysłać – szczegóły w kolejce',4000)}
+/* ---------- ZIP (bez kompresji) – pobranie całej kolejki jednym plikiem ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u,c=0xFFFFFFFF){for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return c}
+async function makeZip(entries){const parts=[],cen=[];let off=0;const te=new TextEncoder(),d=new Date(),
+ dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+ for(const e of entries){const nm=te.encode(e.name),buf=new Uint8Array(await e.blob.arrayBuffer()),crc=(crc32(buf)^0xFFFFFFFF)>>>0,sz=buf.length;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,nm,e.blob);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,nm);off+=30+nm.length+sz}
+ let cl=0;cen.forEach(x=>cl+=x.byteLength);const E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,entries.length,true);E.setUint16(10,entries.length,true);E.setUint32(12,cl,true);E.setUint32(16,off,true);
+ return new Blob([...parts,...cen,E.buffer],{type:'application/zip'})}
+async function downloadAllOB(){const L=OB.mem.filter(it=>it.status!=='sent'),seen=new Set(),E=[];
+ L.forEach(it=>it.files.forEach(f=>{if(!f.blob)return;let n=(it.folder?it.folder.replace(/^\/+|\/+$/g,'')+'/':'')+f.name;while(seen.has(n))n=n.replace(/(\.[^.]*)?$/,'_1$1');seen.add(n);E.push({name:n,blob:f.blob})}));
+ if(!E.length){toast('Brak plików do pobrania');return}
+ busy(true,'Przygotowuję ZIP ('+E.length+' plików)…');try{const z=await makeZip(E);dl(z,'POP_kolejka_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.zip');toast('Pobrano ZIP: '+E.length+' plików ('+kb(z.size)+')',4000)}catch(e){toast('Błąd ZIP: '+e.message,5000)}finally{busy(false)}}
 function updateObBadge(){const p=OB.mem.filter(x=>x.status!=='sent'),c=$('#obCnt');c.hidden=!p.length;c.textContent=p.length;c.classList.toggle('err',p.some(x=>x.status==='error'))}
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' kB';
 function openOutbox(){sheetMode='outbox';const L=OB.mem;
@@ -710,7 +726,7 @@ function openOutbox(){sheetMode='outbox';const L=OB.mem;
   <small>${it.files.map(f=>`${f.sent?'✓':'•'} ${esc(f.name)}${f.size?' ('+kb(f.size)+')':''}`).join('<br>')}</small>
   ${it.err?`<small style="color:var(--bad)">${esc(it.err)}</small>`:''}
   <div class="sbtns" style="margin-top:8px">${it.status!=='sent'?`<button type="button" class="btn sec sm" data-obdl="${it.id}">Pobierz pliki</button>`:''}<button type="button" class="btn dan sm" data-obdel="${it.id}">Usuń z listy</button></div></div>`).join(''):'<p class="hint">Kolejka jest pusta.</p>'}
- <div class="sbtns"><button type="button" class="btn pri" id="obSend" ${CFG.url?'':'disabled'}>Wyślij teraz</button><button type="button" class="btn sec" id="obClose">Zamknij</button></div>`;
+ ${L.some(x=>x.status!=='sent')?`<div class="sbtns"><button type="button" class="btn sec" id="obZip">Pobierz wszystko (ZIP)</button></div>`:''}<div class="sbtns"><button type="button" class="btn pri" id="obSend" ${CFG.url?'':'disabled'}>Wyślij teraz</button><button type="button" class="btn sec" id="obClose">Zamknij</button></div>`;
  ov.classList.add('show')}
 
 /* ---------- ustawienia ---------- */
@@ -836,16 +852,33 @@ document.addEventListener('click',async e=>{const menu=$('#menu');
   case 'rUnlock':{if(!confirm('Odblokować zatwierdzony protokół do poprawy? Po ponownym zatwierdzeniu zostanie wysłana nowa wersja, a w protokole pozostanie informacja o korekcie.'))break;(S.hist=S.hist||[]).push('zatwierdzono '+S.locked+', odblokowano '+nowStr());S.locked=null;save();hideReport();break}
   case 'rSend':finishAndSend();break;
   case 'rPdf':download({pdf:true});break;case 'rDocx':download({docx:true});break;case 'rShare':shareFiles();break;
-  case 'obSend':processOutbox(true);break;case 'obClose':closeSheet();break;
+  case 'obSend':processOutbox(true);break;case 'obZip':downloadAllOB();break;case 'obClose':closeSheet();break;
   case 's_save':readSettings();closeSheet();toast('Zapisano ustawienia');if(!S.f.wykonal&&CFG.expert){S.f.wykonal=CFG.expert;render()}processOutbox();break;
   case 's_close':closeSheet();break;case 's_test':testConn();break}});
 ov.addEventListener('click',e=>{if(e.target===ov){if(sheetMode==='dmg')cancelDamage();else if(sheetMode==='manage'){closeSheet();render()}else closeSheet()}});
 $('#importFile').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);DB.clear();Object.entries(j.zdjecia||{}).forEach(([k,v])=>DB.put(k,v));S={...blank(),...j.stan};S.fn=S.fn||{};S.sigs=S.sigs||[];S.odo=S.odo||[];hideReport();toast('Wczytano protokół')}catch(err){toast('Nieprawidłowy plik')}};r.readAsText(file)});
 window.addEventListener('online',()=>processOutbox());
 
+/* ---------- ekran startowy i powitalny ---------- */
+const hasWork=()=>!!(S.f.sprawa||S.f.rej||S.f.vin||Object.keys(S.ph).length||S.dmg.length||S.vis.length>1);
+async function showWelcome(){const sp=$('#splash'),w=$('#welcome');if(!sp||!w)return;$('#splashVer').textContent='wersja '+APP_VER;
+ const d=new Date(),h=d.getHours(),hi=h<5||h>=18?'Dobry wieczór':'Dzień dobry',dt=d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const vs=visSteps(),pos=Math.max(0,vs.indexOf(S.step))+1,q=OB.mem.filter(x=>x.status!=='sent').length;let gps='GPS: sprawdzany';
+ try{const p=await navigator.permissions.query({name:'geolocation'});gps=p.state==='granted'?'📍 GPS: włączony':p.state==='denied'?'📍 GPS: zablokowany':'📍 GPS: zapyta przy użyciu'}catch(e){gps='📍 GPS'}
+ const name=[S.f.rej,S.f.sprawa].filter(Boolean).join(' · ')||'protokół bez nazwy';
+ w.innerHTML=`<div class="top"><img src="icons/logo.jpg" alt="Crash Automotive"><h2>${hi}${CFG.expert?', '+esc(CFG.expert.split(' ')[0]):''}</h2><div>${esc(dt)}</div></div><div class="in">
+  <img class="wcar" src="icons/start.jpg" alt="">
+  ${hasWork()?`<button type="button" class="btn pri big" id="wCont">Kontynuuj: ${esc(name)} – ${S.locked?'zatwierdzony':'krok '+pos+' z '+vs.length}</button><button type="button" class="btn sec big" id="wNew">Rozpocznij nowe oględziny</button>`:`<button type="button" class="btn pri big" id="wNew">Rozpocznij nowe oględziny</button>`}
+  <div class="st"><span>${navigator.onLine?'🟢 Internet: jest':'🔴 Internet: brak (praca offline)'}</span><span>${gps}</span><span>⇪ Do wysłania: ${q}</span></div>
+  <div class="tipw"><b>Wskazówka:</b> zacznij od zdjęcia kwadratowego kodu z dowodu rejestracyjnego – numer rejestracyjny, VIN, marka, model i data 1. rejestracji wpiszą się same.</div>
+  <div class="hint" style="text-align:center">POP – Protokół oględzin pojazdu · wersja ${APP_VER}</div></div>`;
+ w.hidden=false;const close=()=>{w.classList.add('hide');setTimeout(()=>{w.hidden=true},400)};
+ w.querySelector('#wCont')?.addEventListener('click',close);
+ w.querySelector('#wNew').addEventListener('click',()=>{if(hasWork())confirmSheet('Nowe oględziny','Dane i zdjęcia bieżącego protokołu zostaną usunięte z tego urządzenia. Pliki w kolejce wysyłki pozostaną.','Rozpocznij',()=>{DB.clear();S=blank();save();hideReport();close();toast('Rozpoczęto nowe oględziny')});else close()});
+ w.classList.remove('hide');const hs=()=>{sp.classList.add('hide');setTimeout(()=>sp.remove(),450)};sp.addEventListener('click',hs);setTimeout(hs,1600)}
 /* ---------- start ---------- */
 (async()=>{loadBanner();await DB.open();await OB.load();try{const j=localStorage.getItem(KEY);if(j)S={...blank(),...JSON.parse(j)}}catch(e){}
- render();updateObBadge();
+ render();updateObBadge();showWelcome();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
  setTimeout(()=>processOutbox(),1500);setInterval(()=>{if(OB.mem.some(x=>x.status!=='sent'))processOutbox()},120000)})();

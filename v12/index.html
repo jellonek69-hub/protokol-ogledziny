@@ -166,9 +166,22 @@ header{border-bottom:4px solid var(--yel)}
 @media(max-width:600px){.rep{padding:18px 14px}.rep .flex{flex-direction:column;align-items:center}.rep .flex .carsvg{width:150px}.rep .lh{margin:-18px -14px 8px}}
 @media(max-width:380px){.row2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#splash,#welcome{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;transition:opacity .4s}
+#splash{justify-content:center;gap:10px;padding:24px;text-align:center}#splash.hide,#welcome.hide{opacity:0;pointer-events:none}
+#splash .lg{width:min(78vw,340px)}#splash .sub{font-size:13px;color:var(--mut);letter-spacing:.5px}#splash .car{width:min(100vw,560px);margin:8px 0}
+#splash h1{margin:0;font-size:22px;color:#111}#splash .bar{width:64px;height:5px;background:var(--yel);border-radius:3px}#splash .ver{font-size:12px;color:var(--mut)}
+#welcome{background:var(--bg);z-index:35}#welcome .top{width:100%;background:#111;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;box-sizing:border-box;border-bottom:4px solid var(--yel)}
+#welcome .top img{height:46px;background:#fff;border-radius:6px;padding:4px}#welcome .top h2{margin:12px 0 2px;font-size:22px}#welcome .top div{color:#cfd6de;font-size:14px}
+#welcome .in{width:100%;max-width:560px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+#welcome .wcar{width:100%;border-radius:12px;background:#fff}#welcome .big{font-size:18px;padding:16px}
+#welcome .st{display:flex;gap:8px;flex-wrap:wrap}#welcome .st span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:13px}
+#welcome .tipw{background:#fff8c4;border-left:4px solid var(--yel);border-radius:8px;padding:10px 12px;font-size:14px}
 </style>
 </head>
 <body>
+<div id="splash"><img class="lg" src="icons/logo.jpg" alt="Crash Automotive"><div class="sub">BIURO EKSPERTYZ SĄDOWYCH</div><img class="car" src="icons/start.jpg" alt=""><div class="bar"></div><h1>Moduł oględzin pojazdu</h1><div class="ver" id="splashVer"></div></div>
+<div id="welcome" class="hide" hidden></div>
+
 <header>
   <div class="hrow"><img class="hlogo" src="icons/logo.jpg" alt="Crash Automotive"><h1 id="htitle">POP – Protokół oględzin pojazdu</h1><span class="saved" id="saved"></span><button class="iconbtn" id="obBtn" aria-label="Kolejka wysyłki">⇪<span class="cnt" id="obCnt" hidden></span></button><button class="iconbtn" id="menuBtn" aria-label="Menu">⋮</button></div>
   <div class="prog"><i id="progBar"></i></div>

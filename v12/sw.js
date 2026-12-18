@@ -1,6 +1,6 @@
 // Service worker: aplikacja działa offline. Po aktualizacji plików zmień VERSION.
-const VERSION='ca-pop-1.2.1';
-const SHELL=['./','index.html','app.js','manifest.webmanifest','vendor/pdfmake.min.js','vendor/vfs_fonts.js','icons/icon-192.png','icons/icon-512.png','art.js','art2.js','art3.js','vin.js','drp.js','vendor/zxing_reader.js','vendor/zxing_reader.wasm','nex.js','sil.js','syl_sedan.png','syl_hatch.png','syl_kombi.png','syl_suv.png','syl_van.png','syl_coupe.png','icons/baner.jpg','icons/logo.jpg'];
+const VERSION='ca-pop-1.2.3';
+const SHELL=['./','index.html','app.js','manifest.webmanifest','vendor/pdfmake.min.js','vendor/vfs_fonts.js','icons/icon-192.png','icons/icon-512.png','art.js','art2.js','art3.js','vin.js','drp.js','vendor/zxing_reader.js','vendor/zxing_reader.wasm','nex.js','sil.js','syl_sedan.png','syl_hatch.png','syl_kombi.png','syl_suv.png','syl_van.png','syl_coupe.png','icons/baner.jpg','icons/logo.jpg','icons/start.jpg'];
 // biblioteka do odczytu PDF NexPTG z CDN – pobierana przy instalacji (bez blokowania), potem z pamięci
 const CDN=['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL).then(()=>Promise.allSettled(CDN.map(u=>fetch(u,{mode:'cors'}).then(r=>{if(r.ok)return c.put(u,r)})))).then(()=>self.skipWaiting())))});
