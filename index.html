@@ -12,8 +12,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Inter,system-ui
 .hero p{margin:10px 0 0;color:var(--mut);max-width:52ch}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--mut)}.legend b{color:var(--tx)}
 .key{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.heromap{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--hot) 14%,transparent),transparent 65%);border-radius:20px}
-.heromap svg{width:100%;max-height:300px;display:block}
+.heromap{display:flex;justify-content:center;gap:clamp(4px,2vw,24px);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--hot) 16%,transparent),transparent 65%);border-radius:20px}
+.heromap figure,.mm figure{margin:0;text-align:center}.heromap img{height:clamp(300px,34vw,400px);width:auto;display:block}
+.heromap figcaption,.mm figcaption{color:var(--mut);font-size:12px;line-height:1.3}
 #tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);overflow-x:auto;max-width:1240px;margin:auto}
 #tabs button{flex:0 0 auto;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 18px;border-radius:999px;font:700 15px/1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
 #tabs button.on{background:var(--hot);border-color:var(--hot);color:#fff}
@@ -25,11 +26,11 @@ main{max-width:1240px;margin:auto;padding:4px 16px 40px}
 .card header{display:flex;gap:12px;align-items:center}
 .num{flex:0 0 auto;font:800 30px/1 'Barlow Condensed',Inter,sans-serif;color:var(--hot);min-width:30px}
 .card h3{margin:0;font:700 21px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase}.card small{color:var(--mut);font-size:13px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;background:radial-gradient(ellipse at 40% 75%,color-mix(in srgb,var(--hot) 10%,var(--card2)),var(--card2) 70%);border-radius:14px;padding:6px}
-.figs{display:flex;flex-direction:column;gap:6px}.fig{position:relative;flex:1;border-radius:10px;cursor:pointer;overflow:hidden}.fig svg{width:100%;display:block}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:8px;background:radial-gradient(ellipse at 40% 75%,color-mix(in srgb,var(--hot) 10%,var(--card2)),var(--card2) 70%);border-radius:14px;padding:6px}
+.figs{display:flex;flex-direction:column;justify-content:center;gap:6px}.fig{position:relative;border-radius:10px;cursor:pointer;overflow:hidden}.fig svg{width:100%;display:block}
 .fig.paused::after{content:'II';position:absolute;right:8px;top:6px;font:700 12px Inter;color:var(--mut)}
 .flab{position:absolute;left:8px;top:6px;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase}
-.mm svg{width:100%;height:100%;display:block}
+.mm{display:flex;flex-direction:column;justify-content:center;gap:4px}.mm img{width:100%;height:auto;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--tx)}
 .chip.s{background:transparent;border:1px solid var(--line);color:var(--mut)}
 .stats{display:flex;gap:6px}.st{flex:1;background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center}
@@ -43,7 +44,7 @@ main{max-width:1240px;margin:auto;padding:4px 16px 40px}
 .ph{position:relative;aspect-ratio:1;width:100%;max-width:420px;margin:auto;border-radius:10px;overflow:hidden;background:#101011}
 .ph canvas{width:100%;height:100%;display:block}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
-@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.heromap svg{max-height:220px}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.heromap img{height:min(300px,72vw)}}
 </style></head><body>
 <header class="hero"><div><h1>Plan <span>treningowy</span></h1><p>Rozgrzewka i trzy treningi. Przy każdym ćwiczeniu widać ruch, mięśnie, które mają pracować, i najczęstszy błąd techniki. Dotknij animacji, by ją zatrzymać.</p>
 <div class="legend"><span><b>SW</b> serie wstępne</span><span><b>SR</b> serie robocze</span><span><b>RIR</b> powtórzenia w zapasie</span></div>
@@ -417,7 +418,9 @@ const PLAN=[
 ];
 
 // klatki animacji 3D: siatka 4 kolumny w img/<id>.webp; n - liczba klatek, c - ruch w pętli, t - czas cyklu w sekundach
-const ANIM={"bench":{"n":14,"s":600,"c":0,"t":3.6},"birddog":{"n":14,"s":600,"c":0,"t":3.6},"bulgarian":{"n":14,"s":600,"c":0,"t":3.6},"cardio":{"n":16,"s":600,"c":1,"t":1.5},"curl":{"n":14,"s":600,"c":0,"t":3.6},"dbrow":{"n":14,"s":600,"c":0,"t":3.6},"deadbug":{"n":16,"s":600,"c":1,"t":5.0},"dips":{"n":14,"s":600,"c":0,"t":3.6},"fly":{"n":14,"s":600,"c":0,"t":3.6},"french":{"n":14,"s":600,"c":0,"t":3.6},"frontsquat":{"n":14,"s":600,"c":0,"t":3.6},"hack":{"n":14,"s":600,"c":0,"t":3.6},"incline":{"n":14,"s":600,"c":0,"t":3.6},"jacks":{"n":14,"s":600,"c":0,"t":1.4},"kbcarry":{"n":16,"s":600,"c":1,"t":1.5},"landmine":{"n":14,"s":600,"c":0,"t":3.6},"lateral":{"n":14,"s":600,"c":0,"t":3.6},"legcurl":{"n":14,"s":600,"c":0,"t":3.6},"legraise":{"n":16,"s":600,"c":0,"t":3.6},"machrow":{"n":14,"s":600,"c":0,"t":3.6},"n9090":{"n":16,"s":600,"c":0,"t":4.2},"pallof":{"n":14,"s":600,"c":0,"t":4.5},"plankdrag":{"n":16,"s":600,"c":0,"t":3.4},"pulldown":{"n":14,"s":600,"c":0,"t":3.6},"pullup":{"n":16,"s":600,"c":0,"t":3.6},"scap":{"n":14,"s":600,"c":0,"t":3.0},"sledPull":{"n":16,"s":600,"c":1,"t":1.5},"sledPush":{"n":16,"s":600,"c":1,"t":1.3},"yraise":{"n":14,"s":600,"c":0,"t":3.6}};
+const ANIM={"bench":{"n":14,"s":600,"c":0,"t":3.6},"birddog":{"n":14,"s":600,"c":0,"t":3.6},"bulgarian":{"n":14,"s":600,"c":0,"t":3.6},"cardio":{"n":16,"s":600,"c":1,"t":1.5},"curl":{"n":14,"s":600,"c":0,"t":3.6},"dbrow":{"n":14,"s":600,"c":0,"t":3.6},"deadbug":{"n":16,"s":600,"c":1,"t":5.0},"dips":{"n":14,"s":600,"c":0,"t":3.6},"fly":{"n":14,"s":600,"c":0,"t":3.6},"french":{"n":14,"s":600,"c":0,"t":3.6},"frontsquat":{"n":14,"s":600,"c":0,"t":3.6},"hack":{"n":14,"s":600,"c":0,"t":3.6},"incline":{"n":14,"s":600,"c":0,"t":3.6},"jacks":{"n":14,"s":600,"c":0,"t":1.4},"kbcarry":{"n":16,"s":600,"c":1,"t":1.5},"landmine":{"n":14,"s":600,"c":0,"t":3.6},"lateral":{"n":14,"s":600,"c":0,"t":3.6},"legcurl":{"n":14,"s":600,"c":0,"t":3.6},"legraise":{"n":16,"s":600,"c":0,"t":3.6},"machrow":{"n":14,"s":600,"c":0,"t":3.6},"n9090":{"n":16,"s":600,"c":0,"t":4.2},"pallof":{"n":15,"s":600,"c":0,"t":4.5},"plankdrag":{"n":16,"s":600,"c":0,"t":3.4},"pulldown":{"n":14,"s":600,"c":0,"t":3.6},"pullup":{"n":16,"s":600,"c":0,"t":3.6},"scap":{"n":14,"s":600,"c":0,"t":3.0},"sledPull":{"n":16,"s":600,"c":1,"t":1.5},"sledPush":{"n":16,"s":600,"c":1,"t":1.3},"treadmill":{"n":16,"s":600,"c":1,"t":0.85},"yraise":{"n":14,"s":600,"c":0,"t":3.6}};
+// karty, które pokazują kilka animacji na przemian
+const ALT={cardio:[['cardio','Air bike'],['treadmill','Bieżnia']]};
 // ---------- mięśnie i technika
 const MN={chest:'klatka',delts:'barki przód',sdelt:'barki bok',rdelt:'tył barków',biceps:'biceps',triceps:'triceps',fore:'przedramiona',abs:'brzuch',obl:'skośne brzucha',serr:'zębate',hip:'zginacze bioder',quads:'czworogłowe',add:'przywodziciele',calves:'łydki',traps:'kaptur',ub:'środek pleców',lats:'najszersze',lb:'prostowniki',glutes:'pośladki',hams:'dwugłowe uda'};
 const MUS={
@@ -457,7 +460,7 @@ const FORM={
  deadbug:['Lędźwie cały czas dociśnięte do podłogi','Wygięcie pleców, gdy noga idzie w dół'],
  n9090:['Tułów wyprostowany, ruch z bioder','Pomaganie sobie rękami i bujanie tułowiem'],
  scap:['Ręce proste, pracują tylko łopatki','Zginanie łokci jak w zwykłej pompce'],
- pallof:['Żebra w dół, biodra i barki ustawione przodem','Obracanie się za gumą'],
+ pallof:['Ręce proste, prowadzisz gumę z boku przed klatkę, biodra zostają przodem','Przyciąganie rąk do siebie i obracanie bioder za gumą'],
  pullup:['Start z pełnego zwisu, klatka do drążka','Szarpanie i bujanie nogami'],
  dbrow:['Łokieć ciągniesz do biodra, łopatka do kręgosłupa','Podnoszenie klatki z ławki'],
  frontsquat:['Łokcie wysoko, tułów pionowo','Łokcie opadają, a sztanga zjeżdża z barków'],
@@ -482,49 +485,30 @@ const FORM={
  kbcarry:['Ręka pionowo nad barkiem, żebra w dół','Odchylanie się na bok i wygięte plecy'],
  legraise:['Podwijasz miednicę, bez bujania','Rozbujanie i ruch samymi nogami']
 };
-function bodyMap(on){
- const P=new Set(on.p||[]),S=new Set(on.s||[]);
- const col=k=>P.has(k)?'var(--hot)':S.has(k)?'var(--warm)':'var(--mbase)';
- const op=k=>S.has(k)&&!P.has(k)?' fill-opacity=".55"':'';
- const fl=k=>P.has(k)?' filter="url(#gl)"':'';
- const e=(k,x,y,rx,ry,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${r?` transform="rotate(${r} ${x} ${y})"`:''} fill="${col(k)}"${op(k)}${fl(k)} stroke="var(--mline)" stroke-width=".4"/>`;
- const pg=(k,pts)=>`<polygon points="${pts}" fill="${col(k)}"${op(k)}${fl(k)} stroke="var(--mline)" stroke-width=".4"/>`;
- const both=(cx,f)=>f(cx,1)+f(cx,-1);
- const sil=cx=>`<g fill="var(--card)" stroke="var(--mline)" stroke-width=".6"><circle cx="${cx}" cy="9" r="6"/><rect x="${cx-3}" y="14" width="6" height="6"/>
-  <path d="M${cx-15} 21 Q${cx} 17 ${cx+15} 21 L${cx+13} 50 Q${cx} 56 ${cx-13} 50Z"/>
-  <path d="M${cx-13} 50 L${cx+13} 50 L${cx+12} 62 L${cx+12} 112 L${cx+3} 112 L${cx} 66 L${cx-3} 112 L${cx-12} 112 L${cx-12} 62Z"/>
-  <path d="M${cx-15} 21 L${cx-22} 40 L${cx-23} 56 L${cx-19} 57 L${cx-17} 41 L${cx-13} 30Z"/><path d="M${cx+15} 21 L${cx+22} 40 L${cx+23} 56 L${cx+19} 57 L${cx+17} 41 L${cx+13} 30Z"/></g>`;
- const F=30,B=90;
- let s=`<svg viewBox="0 0 120 118" role="img" aria-label="Mapa mięśni"><defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
- s+=sil(F)+sil(B);
- // przód
- s+=both(F,(c,m)=>e(P.has('sdelt')&&!P.has('delts')?'sdelt':(P.has('delts')||S.has('delts')?'delts':'sdelt'),c+m*14.5,24.5,4.2,5)
-  +e('chest',c+m*6.2,28,6,4.6)+e('serr',c+m*11,36,1.8,3.2)+e('obl',c+m*8.5,43,2.6,6.5)
-  +e('biceps',c+m*18.2,33.5,2.7,6,m*-12)+e('fore',c+m*21,47.5,2.4,7,m*-5)
-  +e('hip',c+m*5.5,55,2.6,3.2,m*25)+e('quads',c+m*7.2,72,4.6,12)+e('add',c+m*2.8,65,1.9,7)+e('calves',c+m*7.6,96,2.8,10));
- s+=`<rect x="${F-4.5}" y="32" width="9" height="19" rx="3" fill="${col('abs')}"${op('abs')}${fl('abs')} stroke="var(--mline)" stroke-width=".4"/>`;
- // tył
- s+=pg('traps',`${B},15 ${B+10},22 ${B+4},30 ${B},37 ${B-4},30 ${B-10},22`);
- s+=both(B,(c,m)=>e(P.has('sdelt')&&!P.has('rdelt')?'sdelt':(P.has('rdelt')||S.has('rdelt')?'rdelt':'sdelt'),c+m*14.5,24.5,4.2,5)
-  +e('ub',c+m*5,31,3.6,4.8)+pg('lats',`${c+m*6},36 ${c+m*13},29 ${c+m*12},44 ${c+m*5},49`)
-  +e('lb',c+m*2.6,48,2.4,4.5)+e('triceps',c+m*18.2,33.5,2.7,6,m*-12)+e('fore',c+m*21,47.5,2.4,7,m*-5)
-  +e('glutes',c+m*6,58.5,5.6,5.6)+e('hams',c+m*7,76,4.3,10.5)+e('calves',c+m*7.4,95,3.4,8.5));
- s+=`<text x="${F}" y="117" text-anchor="middle" font-size="5.5" fill="var(--mut)">przód</text><text x="${B}" y="117" text-anchor="middle" font-size="5.5" fill="var(--mut)">tył</text></svg>`;
- return s;
-}
+// mapa mięśni: ta sama postać 3D z przodu i z tyłu (img/map/<ćwiczenie>-f.webp, -b.webp)
+const mapImg=(key,names)=>[['f','przód'],['b','tył']].map(([s,l])=>`<figure><img src="img/map/${key}-${s}.webp" alt="Mapa mięśni, ${l}${names?': '+names:''}" loading="lazy" width="233" height="476"><figcaption>${l}</figcaption></figure>`).join('');
 const clips=[],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function clip(w,a,src){
-  const g=w.querySelector('canvas').getContext('2d'),im=new Image(),c={w,vis:false,on:!still,t:0};
-  const put=(k,al)=>{g.globalAlpha=al;g.drawImage(im,k%4*a.s,(k/4|0)*a.s,a.s,a.s,0,0,600,600)};
+// a: lista animacji karty; gdy jest ich więcej, zmieniają się co SWAP sekund
+const SWAP=5,FADE=.5;
+function clip(w,a){
+  const g=w.querySelector('canvas').getContext('2d'),lab=w.querySelector('.flab'),c={w,vis:false,on:!still,t:0};
+  const im=a.map(()=>new Image());
+  const put=(m,q,k,al)=>{g.globalAlpha=al;g.drawImage(m,k%4*q.s,(k/4|0)*q.s,q.s,q.s,0,0,600,600)};
   // start i koniec ruchu mają krótki postój, między nimi ruch przyspiesza i zwalnia
   const ease=x=>x*x*(3-2*x),pos=p=>p<.08?0:p<.46?ease((p-.08)/.38):p<.58?1:p<.96?1-ease((p-.58)/.38):0;
-  c.draw=()=>{
-    if(!im.complete||!im.naturalWidth)return;
-    const p=c.t/a.t%1,f=a.c?p*a.n:pos(p)*(a.n-1),k=Math.floor(f),d=f-k;
-    put(k%a.n,1);if(d>.01)put(a.c?(k+1)%a.n:Math.min(k+1,a.n-1),d);
+  const frame=(n,al)=>{
+    const q=a[n],m=im[n];if(!m.complete||!m.naturalWidth)return false;
+    const p=c.t/q.t%1,f=q.c?p*q.n:pos(p)*(q.n-1),k=Math.floor(f),d=f-k;
+    put(m,q,k%q.n,al);if(d>.01)put(m,q,q.c?(k+1)%q.n:Math.min(k+1,q.n-1),d*al);
+    return true;
   };
-  im.onload=c.draw;
-  new IntersectionObserver(es=>{c.vis=es[0].isIntersecting;if(c.vis&&!im.src)im.src=src},{rootMargin:'300px'}).observe(w);
+  c.draw=()=>{
+    const n=Math.floor(c.t/SWAP)%a.length,r=c.t%SWAP,o=(n+a.length-1)%a.length;
+    if(a.length>1&&r<FADE&&c.t>SWAP){frame(o,1);frame(n,r/FADE)}else if(!frame(n,1))frame(o,1);
+    if(lab&&a[n].l&&lab.textContent!==a[n].l)lab.textContent=a[n].l;
+  };
+  im.forEach(m=>m.onload=c.draw);
+  new IntersectionObserver(es=>{c.vis=es[0].isIntersecting;if(c.vis)im.forEach((m,i)=>{if(!m.src)m.src=a[i].src})},{rootMargin:'300px'}).observe(w);
   w.classList.toggle('paused',!c.on);
   w.addEventListener('click',()=>{c.on=!c.on;w.classList.toggle('paused',!c.on)});
   return c;
@@ -537,9 +521,10 @@ const $=s=>document.querySelector(s);
 const insts=[];let paused=new Set();
 function figure(id,label){
   if(ANIM[id]){
+    const list=(ALT[id]||[[id]]).map(([k,l])=>({...ANIM[k],l,src:`img/${k}.webp`}));label=label||list[0].l;
     const w=document.createElement('div');w.className='fig';
     w.innerHTML=`<div class="ph"><canvas width="600" height="600" role="img" aria-label="Animacja: ${label||id}"></canvas></div>${label?`<span class="flab">${label}</span>`:''}`;
-    clips.push(clip(w,ANIM[id],`img/${id}.webp`));
+    clips.push(clip(w,list));
     return w;
   }
   const w=document.createElement('div');w.className='fig';
@@ -568,7 +553,7 @@ function build(){
       const mu=musOf(it.ex),fm=it.ex.map(e=>FORM[e]).filter(Boolean);
       const chips=mu.p.map(k=>`<span class="chip">${MN[k]}</span>`).join('')+mu.s.map(k=>`<span class="chip s">${MN[k]}</span>`).join('');
       const form=fm.length?`<ul class="form">${fm.map(f=>`<li class="ok"><span>${f[0]}</span></li>`).join('')}${fm.map(f=>`<li class="bad"><span>${f[1]}</span></li>`).join('')}</ul>`:'';
-      c.innerHTML=`<header><span class="num">${String(i+1).padStart(2,'0')}</span><div><h3>${it.n}</h3>${it.sub?`<small>${it.sub}</small>`:''}</div></header><div class="stage"><div class="figs"></div><div class="mm">${bodyMap(mu)}</div></div><div class="chips">${chips}</div><div class="stats">${stats}</div>${form}${it.note?`<p class="note">${it.note}</p>`:''}`;
+      c.innerHTML=`<header><span class="num">${String(i+1).padStart(2,'0')}</span><div><h3>${it.n}</h3>${it.sub?`<small>${it.sub}</small>`:''}</div></header><div class="stage"><div class="figs"></div><div class="mm">${mapImg(it.ex.join('-'),mu.p.map(k=>MN[k]).join(', '))}</div></div><div class="chips">${chips}</div><div class="stats">${stats}</div>${form}${it.note?`<p class="note">${it.note}</p>`:''}`;
       const fs=c.querySelector('.figs');
       it.ex.forEach((e,k)=>fs.appendChild(figure(e,it.labels?it.labels[k]:'')));
       grid.appendChild(c);
@@ -599,5 +584,5 @@ function build(){
   })(t0);
 }
 build();
-document.getElementById('heromap').innerHTML=bodyMap({p:['chest','lats','quads','glutes','delts','sdelt','rdelt','hams','abs','ub','traps','triceps','biceps'],s:['obl','calves','fore','add','lb','serr','hip']});
+document.getElementById('heromap').innerHTML=mapImg('hero');
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),3600000)});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}</script></body></html>
