@@ -40,12 +40,8 @@ main{max-width:1240px;margin:auto;padding:4px 16px 40px}
 .form .ok::before{content:'✓';background:#1f8f4e;color:#fff}.form .bad::before{content:'✕';background:var(--hot);color:#fff}
 .note{margin:0;font-size:13px;color:var(--mut)}
 .cardio{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.cardio b{font:800 20px 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;color:var(--hot)}.cardio p{margin:4px 0 0;font-size:15px}
-.ph{position:relative;aspect-ratio:615/690;max-height:340px;margin:auto;border-radius:10px;overflow:hidden;background:#252525}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ph img+img{animation:xf 3.2s ease-in-out infinite alternate}
-.fig.paused .ph img+img{animation-play-state:paused}
-@keyframes xf{0%,30%{opacity:0}70%,100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ph img+img{animation:none;opacity:0}}
+.ph{position:relative;aspect-ratio:1;width:100%;max-width:420px;margin:auto;border-radius:10px;overflow:hidden;background:#101011}
+.ph canvas{width:100%;height:100%;display:block}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.heromap svg{max-height:220px}}
 </style></head><body>
@@ -54,7 +50,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 <div class="key"><span><i style="background:var(--hot)"></i>mięśnie główne</span><span><i style="background:var(--warm);opacity:.55"></i>pomocnicze</span></div></div>
 <div class="heromap" id="heromap"></div></header>
 <nav id="tabs"></nav><main id="main"></main>
-<footer>Animacje są schematyczne i poglądowe. 90/90, Pallof hold i przeciąganie kettla w podporze pokazano z góry, a rozpiętki od strony nóg, bo tak najlepiej widać ruch. Mapy mięśni są uproszczone.</footer>
+<footer>Animacje 3D są poglądowe. Mapy mięśni są uproszczone.</footer>
 <script>const G=135;
 const f1=n=>(+n).toFixed(1);
 // kąt bezwzględny: 0 = w dół, 90 = do przodu (+x), 180 = w górę, -90 = do tyłu
@@ -420,7 +416,8 @@ const PLAN=[
   {n:'Wznosy nóg na drążku',ex:['legraise'],sr:2,r:'MAX'}]}
 ];
 
-const IMG=new Set(['frontsquat','bench','pullup','dbrow','yraise','curl','french','plankdrag']);
+// klatki animacji 3D: siatka 4 kolumny w img/<id>.webp; n - liczba klatek, c - ruch w pętli, t - czas cyklu w sekundach
+const ANIM={"bench":{"n":14,"s":600,"c":0,"t":3.6},"birddog":{"n":14,"s":600,"c":0,"t":3.6},"bulgarian":{"n":14,"s":600,"c":0,"t":3.6},"cardio":{"n":16,"s":600,"c":1,"t":1.5},"curl":{"n":14,"s":600,"c":0,"t":3.6},"dbrow":{"n":14,"s":600,"c":0,"t":3.6},"deadbug":{"n":16,"s":600,"c":1,"t":5.0},"dips":{"n":14,"s":600,"c":0,"t":3.6},"fly":{"n":14,"s":600,"c":0,"t":3.6},"french":{"n":14,"s":600,"c":0,"t":3.6},"frontsquat":{"n":14,"s":600,"c":0,"t":3.6},"hack":{"n":14,"s":600,"c":0,"t":3.6},"incline":{"n":14,"s":600,"c":0,"t":3.6},"jacks":{"n":14,"s":600,"c":0,"t":1.4},"kbcarry":{"n":16,"s":600,"c":1,"t":1.5},"landmine":{"n":14,"s":600,"c":0,"t":3.6},"lateral":{"n":14,"s":600,"c":0,"t":3.6},"legcurl":{"n":14,"s":600,"c":0,"t":3.6},"legraise":{"n":16,"s":600,"c":0,"t":3.6},"machrow":{"n":14,"s":600,"c":0,"t":3.6},"n9090":{"n":16,"s":600,"c":0,"t":4.2},"pallof":{"n":14,"s":600,"c":0,"t":4.5},"plankdrag":{"n":16,"s":600,"c":0,"t":3.4},"pulldown":{"n":14,"s":600,"c":0,"t":3.6},"pullup":{"n":16,"s":600,"c":0,"t":3.6},"scap":{"n":14,"s":600,"c":0,"t":3.0},"sledPull":{"n":16,"s":600,"c":1,"t":1.5},"sledPush":{"n":16,"s":600,"c":1,"t":1.3},"yraise":{"n":14,"s":600,"c":0,"t":3.6}};
 // ---------- mięśnie i technika
 const MN={chest:'klatka',delts:'barki przód',sdelt:'barki bok',rdelt:'tył barków',biceps:'biceps',triceps:'triceps',fore:'przedramiona',abs:'brzuch',obl:'skośne brzucha',serr:'zębate',hip:'zginacze bioder',quads:'czworogłowe',add:'przywodziciele',calves:'łydki',traps:'kaptur',ub:'środek pleców',lats:'najszersze',lb:'prostowniki',glutes:'pośladki',hams:'dwugłowe uda'};
 const MUS={
@@ -515,6 +512,23 @@ function bodyMap(on){
  s+=`<text x="${F}" y="117" text-anchor="middle" font-size="5.5" fill="var(--mut)">przód</text><text x="${B}" y="117" text-anchor="middle" font-size="5.5" fill="var(--mut)">tył</text></svg>`;
  return s;
 }
+const clips=[],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function clip(w,a,src){
+  const g=w.querySelector('canvas').getContext('2d'),im=new Image(),c={w,vis:false,on:!still,t:0};
+  const put=(k,al)=>{g.globalAlpha=al;g.drawImage(im,k%4*a.s,(k/4|0)*a.s,a.s,a.s,0,0,600,600)};
+  // start i koniec ruchu mają krótki postój, między nimi ruch przyspiesza i zwalnia
+  const ease=x=>x*x*(3-2*x),pos=p=>p<.08?0:p<.46?ease((p-.08)/.38):p<.58?1:p<.96?1-ease((p-.58)/.38):0;
+  c.draw=()=>{
+    if(!im.complete||!im.naturalWidth)return;
+    const p=c.t/a.t%1,f=a.c?p*a.n:pos(p)*(a.n-1),k=Math.floor(f),d=f-k;
+    put(k%a.n,1);if(d>.01)put(a.c?(k+1)%a.n:Math.min(k+1,a.n-1),d);
+  };
+  im.onload=c.draw;
+  new IntersectionObserver(es=>{c.vis=es[0].isIntersecting;if(c.vis&&!im.src)im.src=src},{rootMargin:'300px'}).observe(w);
+  w.classList.toggle('paused',!c.on);
+  w.addEventListener('click',()=>{c.on=!c.on;w.classList.toggle('paused',!c.on)});
+  return c;
+}
 function musOf(ids){const p=new Set(),s=new Set();ids.forEach(i=>{const m=MUS[i]||{};(m.p||[]).forEach(x=>p.add(x));(m.s||[]).forEach(x=>s.add(x))});p.forEach(x=>s.delete(x));return{p:[...p],s:[...s]}}
 
 const CARDIO='Po każdym treningu 20–30 minut cardio przy tętnie 120–140. Jeśli nie uda się bezpośrednio po, to przekładasz na inny dzień lub porę, ale nigdy nie przed samym treningiem siłowym.';
@@ -522,10 +536,10 @@ const CARDIO='Po każdym treningu 20–30 minut cardio przy tętnie 120–140. J
 const $=s=>document.querySelector(s);
 const insts=[];let paused=new Set();
 function figure(id,label){
-  if(IMG.has(id)){
+  if(ANIM[id]){
     const w=document.createElement('div');w.className='fig';
-    w.innerHTML=`<div class="ph"><img src="img/${id}-a.jpg" alt="${label||id}: pozycja startowa"><img src="img/${id}-b.jpg" alt="${label||id}: pozycja końcowa"></div>${label?`<span class="flab">${label}</span>`:''}`;
-    w.addEventListener('click',()=>w.classList.toggle('paused'));
+    w.innerHTML=`<div class="ph"><canvas width="600" height="600" role="img" aria-label="Animacja: ${label||id}"></canvas></div>${label?`<span class="flab">${label}</span>`:''}`;
+    clips.push(clip(w,ANIM[id],`img/${id}.webp`));
     return w;
   }
   const w=document.createElement('div');w.className='fig';
@@ -572,9 +586,11 @@ function build(){
   tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.id);show(b.dataset.id);scrollTo({top:0})}});
   show(location.hash.slice(1));
   addEventListener('hashchange',()=>show(location.hash.slice(1)));
-  const t0=performance.now();
+  const t0=performance.now();let last=t0;
   (function loop(now){
     const ph=(now-t0)/1000;
+    const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+    for(const c of clips)if(c.vis&&c.on){c.t+=dt;c.draw()}
     for(const i of insts){
       if(!i.vis||!i.on||i.svg.closest('section').hidden)continue;
       const ex=EX[i.id];i.svg.innerHTML=render(ex,(ph/ex.dur)%1,ph);
